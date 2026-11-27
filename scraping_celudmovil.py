@@ -9,7 +9,12 @@ from selenium.webdriver.support import expected_conditions as EC
 
 #configuracion del navegador
 options = webdriver.ChromeOptions()
-options.add_argument("--starts-maximized")
+if os.getenv("HEADLESS") == "true": 
+    options.add_argument("--headless")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+else:
+    options.add_argument("--starts-maximized")
 
 #iniciamos el driver de Chrome con las opciones
 driver = webdriver.Chrome(options=options)
@@ -37,21 +42,15 @@ try:
     for producto in productos:
         try:
             #extraemos el titulo del texto dentro de la tarjerta
-            titulo = producto.text.strip()
-            tarjeta = producto.find_element(By.XPATH, ".//div[@class='grid-product__title']")
-
+            titulos = producto.find_elements(By.XPATH, ".//div[@class='grid-product__title']")
+            titulo = titulos[0].text.strip() if titulos else producto.text.strip()
+            
             #bucle para buscar el enlace del producto
             link = "N/A"
-            for nivel in range(1,7):
-                try:
-                    enlace = producto.find_elements(By.XPATH, ".//a[@href]")
+            enlace = producto.find_elements(By.XPATH, ".//a[@href]")
 
-                    if enlace:
-                        link = enlace[0].get_attribute("href")
-                        break
-
-                except Exception:
-                    continue
+            if enlace:
+                link = enlace[0].get_attribute("href")
 
             #extraccion del precio
             precio = "N/A"
@@ -77,5 +76,12 @@ finally:
 
 #creamos el dataFrame
 df_apple = pd.DataFrame(todos_productos)
+
+if df_apple.empty:
+    raise RuntimeError("No se encontraron productos.")
+
+#guardamos el resultado en un archivo CSV
+df_apple.to_csv("productos_apple.csv", index=False, encoding="utf-8-sig")
+
 #mostramos las primeras filas del resultado
-print(df_apple.head(10))    
+print(df_apple.head(20))    
