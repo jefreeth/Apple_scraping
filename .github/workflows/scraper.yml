@@ -1,4 +1,4 @@
-name: Apple scraper CI sheduled run
+name: Apple scraper CI scheduled run
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: ["master", "main"]
   schedule:
-    - cron: '0 14 * * *'
+   - cron: '0 14 * * *'
   workflow_dispatch:
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
       - name: check expiration date
         run: |
           # fecha limite: 2026-12-7 (YYY-MM-DD)
-          if [ "$(date -u +%F)" > "2026-12-07" ]; then
+          if [[ "$(date -u +%F)" > "2026-12-07" ]]; then
             echo "ERROR: fecha de limite superada"
             exit 0
           fi
@@ -45,6 +45,13 @@ jobs:
         env:
           HEADLESS: "true"
         run: python scraping_celudmovil.py
+
+      - name: chek generated CSV file
+        run: |
+          echo "Archivos en directorio actual:"
+          ls -lah
+          echo "buscando archivos CSV"
+          find . -type f -name "*.csv"
       
       - name: Upload CSV artifact
         if: success()
