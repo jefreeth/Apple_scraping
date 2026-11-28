@@ -60,3 +60,16 @@ jobs:
           name: productos-apple-csv
           path: productos_apple.csv
           retention-days: 7
+
+      - name: Copy CSV to web folder
+        run: |
+          mkdir -p web
+          cp productos_apple.csv web/productos_apple.csv
+      
+      - name: commit update CSV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add web/productos_apple.csv
+          git diff --staged ==quiet || git commit -m "chore(data): update apple products CSV"
+          git push 
