@@ -72,4 +72,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f web/productos_apple.csv
           git diff --staged --quiet || git commit -m "chore(data): update apple products CSV"
-          git push 
+          git push origin "HEAD:${{github.head_ref || github.ref_name}}"
