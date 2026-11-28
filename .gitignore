@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+venv/
+.env
+productos_apple.csv
+!web/productos_apple.csv

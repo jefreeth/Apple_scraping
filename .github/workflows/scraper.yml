@@ -1,0 +1,80 @@
+name: Apple scraper CI scheduled run
+
+on:
+  push:
+    branches: ["feat/scraper-ci-ready", "master", "main"]
+  pull_request:
+    branches: ["master", "main"]
+  schedule:
+   - cron: '0 14 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape-apple:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+        
+      - name: Set up Google Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: install python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: check expiration date
+        run: |
+          # fecha limite: 2026-12-7 (YYY-MM-DD)
+          if [[ "$(date -u +%F)" > "2026-12-07" ]]; then
+            echo "ERROR: fecha de limite superada"
+            exit 0
+          fi
+          echo "RUNNING=true" >> $GITHUB_ENV
+
+      - name: run Apple scraper in headless mode
+        if: env.RUNNING == 'true'
+        env:
+          HEADLESS: "true"
+        run: python scraping_celudmovil.py
+
+      - name: chek generated CSV file
+        run: |
+          echo "Archivos en directorio actual:"
+          ls -lah
+          echo "buscando archivos CSV"
+          find . -type f -name "*.csv"
+      
+      - name: Upload CSV artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: productos-apple-csv
+          path: productos_apple.csv
+          retention-days: 7
+
+      - name: Copy CSV to web folder
+        run: |
+          mkdir -p web
+          cp productos_apple.csv web/productos_apple.csv
+      
+      - name: commit update CSV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f web/productos_apple.csv
+          if git diff --staged --quiet; then 
+            echo "no hay cambios en CSV" 
+            exit 0
+          fi
+          git commit -m "chore(data): update productos_apple.csv"
+          git pull --rebase origin "${{github.head_ref || github.ref_name}}"
+          git push origin "HEAD:${{github.head_ref || github.ref_name}}"
