@@ -71,7 +71,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f web/productos_apple.csv
-          if git diff --staged --quiet; then echo "no hay cambios en CSV" exit 0
+          if git diff --staged --quiet; then 
+            echo "no hay cambios en CSV" 
+            exit 0
           fi
           git commit -m "chore(data): update productos_apple.csv"
           git pull --rebase origin "${{github.head_ref || github.ref_name}}"
