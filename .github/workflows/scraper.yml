@@ -24,7 +24,7 @@ jobs:
       - name: Set up Google Chrome
         uses: browser-actions/setup-chrome@v1
         with:
-          chrome: stable
+          chrome-version: stable
 
       - name: install python dependencies
         run: |
@@ -50,6 +50,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: productos_apple-csv
+          name: productos-apple-csv
           path: productos_apple.csv
           retention-days: 7
